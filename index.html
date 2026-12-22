@@ -3,73 +3,249 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Global Swing Signal Helper</title>
+  <title>Dime Global Swing Signals</title>
   <style>
     :root {
-      --bg: #0b1020; --card: #131b31; --text: #eef2ff; --muted: #9aa7c7;
-      --accent: #22c55e; --warn: #f59e0b; --border: #253252;
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #192342;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.1);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
-    .wrap { max-width: 560px; margin: 0 auto; }
-    h1 { font-size: 1.2rem; margin: 0 0 4px; }
-    .sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 12px; }
-    .panel, .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
-    input { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: #0b1020; color: var(--text); font-size: 0.9rem; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .tab { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: #0b1020; color: var(--text); font-size: 0.8rem; cursor: pointer; }
-    .tab.active { background: var(--accent); color: #052e16; font-weight: 700; border-color: transparent; }
-    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .ticker { font-size: 1.08rem; font-weight: 700; }
-    .meta { font-size: 0.76rem; color: var(--muted); }
-    .badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); }
-    .badge.buy { background: rgba(34,197,94,.16); color: #86efac; border-color: rgba(34,197,94,.4); }
-    .badge.watch { background: rgba(245,158,11,.16); color: #fde68a; border-color: rgba(245,158,11,.4); }
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 9px 0; }
-    .box { background: #0b1020; border: 1px solid var(--border); border-radius: 10px; padding: 7px; font-size: 0.84rem; }
-    .box span { display: block; color: var(--muted); font-size: 0.7rem; }
-    .qty-line { font-size: 0.84rem; color: #fde68a; margin-bottom: 8px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
-    button.act { border: 1px solid var(--border); background: #1b2747; color: var(--text); padding: 7px 10px; border-radius: 9px; font-size: 0.78rem; cursor: pointer; }
-    button.act.primary { background: var(--accent); color: #052e16; font-weight: 700; border-color: transparent; }
-    .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 0.84rem; opacity: 0; transition: opacity .2s; pointer-events: none; }
-    .toast.show { opacity: 1; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .fx-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .fx-chip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #06101d;
+      font-weight: 700;
+      border-color: transparent;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .ticker { font-weight: 700; font-size: 1.08rem; }
+    .meta-inline { color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.buy { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge.watch { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge.neutral { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .box {
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .box span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .box strong { font-size: 0.92rem; }
+
+    .qty-line { font-size: 0.86rem; color: #dbeafe; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .act {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .act.primary {
+      background: var(--accent-2);
+      color: #052e16;
+      font-weight: 700;
+      border-color: transparent;
+    }
+    .empty {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 10px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Global Swing Signal Helper</h1>
-    <div id="metaSub" class="sub">กำลังโหลดข้อมูลล่าสุดจาก signals.json...</div>
+    <h1>Dime Global Swing Signals</h1>
+    <div id="meta" class="meta">กำลังโหลดข้อมูลสัญญาณ...</div>
 
-    <div class="panel">
-      <div class="grid3">
-        <div><label for="equityUsd">ทุนพอร์ต (USD)</label><input id="equityUsd" type="number" value="14500" step="100" /></div>
-        <div><label for="riskPct">เสี่ยง/ไม้ (%)</label><input id="riskPct" type="number" value="1" step="0.25" /></div>
-        <div><label for="fxRate">USD/THB</label><input id="fxRate" type="number" value="34.50" step="0.05" /></div>
+    <div class="controls">
+      <div class="field">
+        <label for="equity">พอร์ต / เงินทุน (THB)</label>
+        <input id="equity" type="number" min="1000" step="1000" value="100000" />
+      </div>
+      <div class="field">
+        <label for="riskPct">ความเสี่ยงต่อไม้ (%)</label>
+        <input id="riskPct" type="number" min="0.1" max="10" step="0.1" value="1.0" />
+      </div>
+      <div class="field">
+        <label for="fx">เรท USD/THB (ปรับเองได้)</label>
+        <input id="fx" type="number" min="1" step="0.05" value="34.50" />
       </div>
     </div>
 
+    <div id="fxStrip" class="fx-strip"></div>
+
     <div class="tabs" id="tabs">
       <button class="tab active" data-region="ALL">ทั้งหมด</button>
-      <button class="tab" data-region="US">อเมริกา (US)</button>
-      <button class="tab" data-region="TH">ไทย (TH)</button>
-      <button class="tab" data-region="ASIA">เอเชีย (ASIA)</button>
-      <button class="tab" data-region="EU">ยุโรป (EU)</button>
+      <button class="tab" data-region="US">US</button>
+      <button class="tab" data-region="TH">TH</button>
+      <button class="tab" data-region="ASIA">ASIA</button>
+      <button class="tab" data-region="EU">EU</button>
     </div>
 
-    <div id="cards"></div>
+    <div id="cards" class="cards"></div>
   </div>
-  <div id="toast" class="toast">คัดลอกแล้ว</div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
+    const DEFAULT_FX_TO_THB = {
+      THB: 1,
+      USD: 34.5,
+      HKD: 4.45,
+      JPY: 0.23,   // ต่อ 1 JPY
+      SGD: 25.8,
+      EUR: 37.5,
+      GBP: 44.2,
+    };
+
+    const CURRENCY_DECIMALS = {
+      JPY: 0,
+      THB: 2,
+      USD: 2,
+      HKD: 2,
+      SGD: 2,
+      EUR: 2,
+      GBP: 2,
+    };
+
     let allSignals = [];
     let currentRegion = "ALL";
-    const equityEl = document.getElementById("equityUsd");
+    let fxRates = { ...DEFAULT_FX_TO_THB };
+
+    const equityEl = document.getElementById("equity");
     const riskEl = document.getElementById("riskPct");
-    const fxEl = document.getElementById("fxRate");
-    const metaEl = document.getElementById("metaSub");
+    const fxEl = document.getElementById("fx");
+    const metaEl = document.getElementById("meta");
+    const fxStripEl = document.getElementById("fxStrip");
     const cardsEl = document.getElementById("cards");
     const toastEl = document.getElementById("toast");
 
@@ -77,58 +253,155 @@
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(window._t);
-      window._t = setTimeout(() => toastEl.classList.remove("show"), 1500);
+      window._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
     }
 
     async function copyText(text, label) {
-      try { await navigator.clipboard.writeText(text); } catch {}
-      showToast(`คัดลอก ${label}: ${text}`);
+      try {
+        await navigator.clipboard.writeText(String(text));
+        showToast(`คัดลอก ${label}: ${text}`);
+      } catch {
+        showToast("คัดลอกไม่สำเร็จ");
+      }
+    }
+
+    function inferCurrency(s) {
+      if (s.currency) return String(s.currency).toUpperCase();
+      const sym = String(s.ticker || s.symbol || "").toUpperCase();
+      if (sym.endsWith(".BK")) return "THB";
+      if (sym.endsWith(".HK")) return "HKD";
+      if (sym.endsWith(".SI")) return "SGD";
+      if (sym.endsWith(".T")) return "JPY";
+      if (sym.endsWith(".DE") || sym.endsWith(".PA")) return "EUR";
+      if (sym.endsWith(".L")) return "GBP";
+      if (s.region === "TH") return "THB";
+      return "USD";
+    }
+
+    function getRate(currency) {
+      const code = String(currency || "USD").toUpperCase();
+      if (code === "THB") return 1;
+      if (code === "USD") {
+        const manualUsd = Number(fxEl.value);
+        return manualUsd > 0 ? manualUsd : (fxRates.USD || DEFAULT_FX_TO_THB.USD);
+      }
+      return Number(fxRates[code] ?? DEFAULT_FX_TO_THB[code] ?? 1);
+    }
+
+    function toThb(amount, currency) {
+      const val = Number(amount);
+      if (!Number.isFinite(val)) return 0;
+      return val * getRate(currency);
+    }
+
+    function fmtMoney(amount, currency) {
+      const code = String(currency || "USD").toUpperCase();
+      const val = Number(amount);
+      if (!Number.isFinite(val)) return "-";
+      const decimals = CURRENCY_DECIMALS[code] ?? 2;
+      return `${val.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      })} ${code}`;
+    }
+
+    function fmtThb(amount) {
+      const val = Number(amount);
+      if (!Number.isFinite(val)) return "-";
+      return `฿${val.toLocaleString("th-TH", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      })}`;
+    }
+
+    function renderFxStrip() {
+      const codes = ["USD", "HKD", "JPY", "SGD", "EUR", "GBP"];
+      fxStripEl.innerHTML = codes
+        .map((c) => {
+          const rate = getRate(c);
+          const label = c === "JPY"
+            ? `100 JPY ≈ ฿${(rate * 100).toFixed(2)}`
+            : `1 ${c} ≈ ฿${rate.toFixed(2)}`;
+          return `<span class="fx-chip">${label}</span>`;
+        })
+        .join("");
     }
 
     function render() {
+      renderFxStrip();
+
       const equity = Math.max(0, Number(equityEl.value) || 0);
-      const riskBudget = equity * (Math.max(0, Number(riskEl.value) || 0) / 100);
-      const fx = Math.max(1, Number(fxEl.value) || 34.5);
+      const riskPct = Math.max(0.01, Number(riskEl.value) || 1);
+      const riskBudgetThb = equity * (riskPct / 100);
 
       const rows = currentRegion === "ALL"
         ? allSignals
-        : allSignals.filter(x => x.region === currentRegion);
+        : allSignals.filter((x) => String(x.region || "").toUpperCase() === currentRegion);
 
       if (!rows.length) {
-        cardsEl.innerHTML = `<div class="panel">ยังไม่มีข้อมูลสัญญาณในหมวดนี้ (กด Run workflow ใน GitHub Actions เพื่อสแกนรอบแรก)</div>`;
+        cardsEl.innerHTML = `<div class="empty">ไม่พบสัญญาณในหมวด ${currentRegion}</div>`;
         return;
       }
 
-      cardsEl.innerHTML = rows.map(s => {
-        const riskShare = Math.max(0.01, s.entry - s.sl);
-        const qty = Math.max(1, Math.floor(riskBudget / riskShare));
-        const unit = s.region === "TH" ? "บาท" : "$";
-        const badgeClass = s.status === "BUY_PULLBACK" ? "buy" : "watch";
-        const badgeText = s.status === "BUY_PULLBACK" ? "BUY PULLBACK" : s.status;
-        const estUsd = s.region === "US" ? (qty * s.entry) : 0;
-        const estThb = s.region === "TH" ? (qty * s.entry) : (estUsd * fx);
+      cardsEl.innerHTML = rows.map((s) => {
+        const symbol = s.ticker || s.symbol || "-";
+        const name = s.name || "";
+        const region = String(s.region || "US").toUpperCase();
+        const status = String(s.status || s.signal || "WATCH").toUpperCase();
+        const currency = inferCurrency(s);
+
+        const entry = Number(s.entry ?? s.price ?? 0);
+        const stop = Number(s.stop ?? s.stop_loss ?? entry * 0.95);
+        const target = Number(s.target ?? s.take_profit ?? entry * 1.1);
+        const riskPerShare = Math.max(entry - stop, entry * 0.02, 0.01);
+
+        const riskPerShareThb = toThb(riskPerShare, currency);
+        const qty = Math.max(1, Math.floor(riskBudgetThb / Math.max(riskPerShareThb, 0.01)));
+
+        const estNative = entry * qty;
+        const estThb = toThb(estNative, currency);
+        const estUsd = estThb / Math.max(getRate("USD"), 0.01);
+
+        const badgeClass = status.includes("BUY")
+          ? "buy"
+          : status.includes("WATCH") || status.includes("PULLBACK")
+            ? "watch"
+            : "neutral";
 
         return `
           <div class="card">
             <div class="top-row">
               <div>
-                <span class="ticker">${s.symbol}</span>
-                <span class="meta"> · ${s.name} (${s.region})</span>
+                <span class="ticker">${symbol}</span>
+                <span class="meta-inline">${region} · ${currency}${name ? ` · ${name}` : ""}</span>
               </div>
-              <span class="badge ${badgeClass}">${badgeText}</span>
+              <span class="badge ${badgeClass}">${status}</span>
             </div>
-            <div class="meta" style="margin-top:4px;">${s.setup} · อัปเดต ${s.bar_date}</div>
+
             <div class="metrics">
-              <div class="box"><span>ราคาเข้า</span><strong>${unit}${s.entry.toFixed(2)}</strong></div>
-              <div class="box"><span>เป้า TP</span><strong>${unit}${s.tp.toFixed(2)}</strong></div>
-              <div class="box"><span>ตัดขาดทุน SL</span><strong>${unit}${s.sl.toFixed(2)}</strong></div>
+              <div class="box">
+                <span>ราคาเข้า</span>
+                <strong>${fmtMoney(entry, currency)}</strong>
+              </div>
+              <div class="box">
+                <span>จุดตัดขาดทุน</span>
+                <strong>${fmtMoney(stop, currency)}</strong>
+              </div>
+              <div class="box">
+                <span>เป้าหมาย</span>
+                <strong>${fmtMoney(target, currency)}</strong>
+              </div>
             </div>
-            <div class="qty-line">แนะนำ ~${qty} หุ้น · มูลค่าราว ฿${Math.round(estThb).toLocaleString("th-TH")}</div>
+
+            <div class="qty-line">
+              แนะนำ <strong>${qty}</strong> หน่วย · มูลค่า ≈ <strong>${fmtThb(estThb)}</strong>
+              (${currency === "USD" ? fmtMoney(estNative, "USD") : `~$${estUsd.toFixed(0)} USD`})
+            </div>
+
             <div class="actions">
-              <button class="act primary" onclick="copyText('${s.symbol}','ชื่อหุ้น')">คัดลอกชื่อหุ้น</button>
-              <button class="act" onclick="copyText('${s.entry.toFixed(2)}','ราคาเข้า')">คัดลอกราคาเข้า</button>
-              <button class="act" onclick="copyText('${s.tp.toFixed(2)}','TP')">คัดลอก TP</button>
-              <button class="act" onclick="copyText('${s.sl.toFixed(2)}','SL')">คัดลอก SL</button>
+              <button class="act primary" onclick="copyText('${symbol}', 'Ticker')">คัดลอก Ticker</button>
+              <button class="act" onclick="copyText('${entry}', 'ราคาเข้า')">คัดลอกราคาเข้า</button>
+              <button class="act" onclick="copyText('${qty}', 'จำนวน')">คัดลอกจำนวน</button>
             </div>
           </div>
         `;
@@ -138,27 +411,41 @@
     async function loadSignals() {
       try {
         const res = await fetch(`./signals.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error("not found");
+        if (!res.ok) throw new Error("โหลด signals.json ไม่สำเร็จ");
         const data = await res.json();
-        allSignals = data.signals || [];
-        if (data.usd_thb) fxEl.value = data.usd_thb;
-        metaEl.textContent = `อัปเดตล่าสุด: ${data.updated_at_utc} · USD/THB: ${data.usd_thb} · รวม ${allSignals.length} หุ้น`;
-      } catch {
-        metaEl.textContent = "รอการรันสแกนรอบแรกผ่าน GitHub Actions เพื่อสร้าง signals.json";
+
+        allSignals = Array.isArray(data.signals) ? data.signals : [];
+
+        if (data.fx_to_thb && typeof data.fx_to_thb === "object") {
+          fxRates = { ...DEFAULT_FX_TO_THB, ...data.fx_to_thb };
+        }
+        if (data.usd_thb && Number(data.usd_thb) > 0) {
+          fxRates.USD = Number(data.usd_thb);
+          fxEl.value = Number(data.usd_thb).toFixed(2);
+        } else if (fxRates.USD) {
+          fxEl.value = Number(fxRates.USD).toFixed(2);
+        }
+
+        const updated = data.updated_at || data.generated_at || "ไม่ระบุเวลา";
+        metaEl.textContent = `อัปเดตล่าสุด: ${updated} · จำนวนสัญญาณ: ${allSignals.length} รายการ`;
+        render();
+      } catch (err) {
+        metaEl.textContent = `โหลดข้อมูลไม่สำเร็จ: ${err.message}`;
+        render();
       }
-      render();
     }
 
-    document.querySelectorAll(".tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentRegion = btn.dataset.region;
-        render();
-      });
+    document.getElementById("tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      btn.classList.add("active");
+      currentRegion = btn.dataset.region || "ALL";
+      render();
     });
 
-    [equityEl, riskEl, fxEl].forEach(el => el.addEventListener("input", render));
+    [equityEl, riskEl, fxEl].forEach((el) => el.addEventListener("input", render));
+
     loadSignals();
   </script>
 </body>
