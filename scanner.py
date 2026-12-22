@@ -14,6 +14,58 @@ import yfinance as yf
 
 DB_PATH = Path("data/signals_state.db")
 OUT_PATH = Path("signals.json")
+MARKET_CURRENCY = {
+    "US": "USD",
+    "TH": "THB",
+}
+
+SUFFIX_CURRENCY = {
+    ".HK": "HKD",
+    ".SI": "SGD",
+    ".T": "JPY",
+    ".DE": "EUR",
+    ".PA": "EUR",
+    ".L": "GBP",
+    ".BK": "THB",
+}
+
+FALLBACK_FX_TO_THB = {
+    "THB": 1.0,
+    "USD": 34.50,
+    "HKD": 4.45,
+    "JPY": 0.23,   # ต่อ 1 JPY
+    "SGD": 25.80,
+    "EUR": 37.50,
+    "GBP": 44.20,
+}
+
+def infer_currency(symbol: str, market: str) -> str:
+    sym = symbol.upper()
+    for suffix, ccy in SUFFIX_CURRENCY.items():
+        if sym.endswith(suffix):
+            return ccy
+    return MARKET_CURRENCY.get(market.upper(), "USD")
+
+def fetch_fx_to_thb() -> dict[str, float]:
+    rates = FALLBACK_FX_TO_THB.copy()
+    pairs = {
+        "USD": "USDTHB=X",
+        "HKD": "HKDTHB=X",
+        "JPY": "JPYTHB=X",
+        "SGD": "SGDTHB=X",
+        "EUR": "EURTHB=X",
+        "GBP": "GBPTHB=X",
+    }
+    for ccy, ticker in pairs.items():
+        try:
+            hist = yf.Ticker(ticker).history(period="5d")
+            if not hist.empty:
+                val = float(hist["Close"].dropna().iloc[-1])
+                if val > 0:
+                    rates[ccy] = val
+        except Exception:
+            pass
+    return rates
 
 WATCHLIST: list[tuple[str, str, str]] = [
     # อเมริกา (US)
