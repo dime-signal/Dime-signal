@@ -3,142 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dime! Signal Helper</title>
+  <title>Global Swing Signal Helper</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --card: #131b31;
-      --text: #eef2ff;
-      --muted: #9aa7c7;
-      --accent: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: #253252;
+      --bg: #0b1020; --card: #131b31; --text: #eef2ff; --muted: #9aa7c7;
+      --accent: #22c55e; --warn: #f59e0b; --border: #253252;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .wrap { max-width: 520px; margin: 0 auto; }
-    h1 { font-size: 1.25rem; margin: 0 0 4px; }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 14px; }
-    .panel, .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-    input {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0b1020;
-      color: var(--text);
-      font-size: 0.95rem;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 1.2rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 12px; }
+    .panel, .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    input { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: #0b1020; color: var(--text); font-size: 0.9rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tab { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: #0b1020; color: var(--text); font-size: 0.8rem; cursor: pointer; }
+    .tab.active { background: var(--accent); color: #052e16; font-weight: 700; border-color: transparent; }
     .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .ticker { font-size: 1.15rem; font-weight: 700; }
-    .badge {
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 10px 0;
-      font-size: 0.85rem;
-    }
-    .box {
-      background: #0b1020;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-    }
-    .box span { display: block; color: var(--muted); font-size: 0.72rem; }
-    .qty-line { font-size: 0.9rem; color: #fde68a; margin-bottom: 10px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    button {
-      border: 1px solid var(--border);
-      background: #1b2747;
-      color: var(--text);
-      padding: 8px 11px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    button.primary {
-      background: var(--accent);
-      color: #052e16;
-      border-color: transparent;
-      font-weight: 700;
-    }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%);
-      background: #16a34a;
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
+    .ticker { font-size: 1.08rem; font-weight: 700; }
+    .meta { font-size: 0.76rem; color: var(--muted); }
+    .badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); }
+    .badge.buy { background: rgba(34,197,94,.16); color: #86efac; border-color: rgba(34,197,94,.4); }
+    .badge.watch { background: rgba(245,158,11,.16); color: #fde68a; border-color: rgba(245,158,11,.4); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 9px 0; }
+    .box { background: #0b1020; border: 1px solid var(--border); border-radius: 10px; padding: 7px; font-size: 0.84rem; }
+    .box span { display: block; color: var(--muted); font-size: 0.7rem; }
+    .qty-line { font-size: 0.84rem; color: #fde68a; margin-bottom: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    button.act { border: 1px solid var(--border); background: #1b2747; color: var(--text); padding: 7px 10px; border-radius: 9px; font-size: 0.78rem; cursor: pointer; }
+    button.act.primary { background: var(--accent); color: #052e16; font-weight: 700; border-color: transparent; }
+    .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 0.84rem; opacity: 0; transition: opacity .2s; pointer-events: none; }
     .toast.show { opacity: 1; }
-    .note { color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Dime! Signal Helper</h1>
-    <div class="sub">การ์ดสัญญาณสำหรับคัดลอกชื่อหุ้นและราคาไปกรอกเองในแอป Dime! (ข้อมูลตัวอย่าง)</div>
+    <h1>Global Swing Signal Helper</h1>
+    <div id="metaSub" class="sub">กำลังโหลดข้อมูลล่าสุดจาก signals.json...</div>
 
     <div class="panel">
-      <div class="grid2">
-        <div>
-          <label for="equity">เงินทุนพอร์ต (USD)</label>
-          <input id="equity" type="number" value="5000" min="100" step="100" />
-        </div>
-        <div>
-          <label for="riskPct">ความเสี่ยงต่อไม้ (%)</label>
-          <input id="riskPct" type="number" value="1" min="0.25" max="5" step="0.25" />
-        </div>
+      <div class="grid3">
+        <div><label for="equityUsd">ทุนพอร์ต (USD)</label><input id="equityUsd" type="number" value="14500" step="100" /></div>
+        <div><label for="riskPct">เสี่ยง/ไม้ (%)</label><input id="riskPct" type="number" value="1" step="0.25" /></div>
+        <div><label for="fxRate">USD/THB</label><input id="fxRate" type="number" value="34.50" step="0.05" /></div>
       </div>
     </div>
 
-    <div id="cards"></div>
-
-    <div class="panel note">
-      <strong>เช็กลิสต์ก่อนกดซื้อใน Dime!:</strong> ตรวจราคาตลาดจริง, ระยะห่าง Stop Loss, วันประกาศงบ และค่าธรรมเนียม/อัตราแลกเปลี่ยน USD-THB ทุกครั้ง
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-region="ALL">ทั้งหมด</button>
+      <button class="tab" data-region="US">อเมริกา (US)</button>
+      <button class="tab" data-region="TH">ไทย (TH)</button>
+      <button class="tab" data-region="ASIA">เอเชีย (ASIA)</button>
+      <button class="tab" data-region="EU">ยุโรป (EU)</button>
     </div>
+
+    <div id="cards"></div>
   </div>
   <div id="toast" class="toast">คัดลอกแล้ว</div>
 
   <script>
-    const signals = [
-      { symbol: "AAPL", setup: "EMA50 + RSI 48", entry: 248.50, tp: 263.50, sl: 241.00 },
-      { symbol: "MSFT", setup: "EMA50 + RSI 52", entry: 432.00, tp: 458.00, sl: 419.00 },
-      { symbol: "NVDA", setup: "EMA50 + RSI 45", entry: 138.20, tp: 151.40, sl: 131.60 },
-      { symbol: "SPY",  setup: "EMA50 + RSI 50", entry: 596.00, tp: 616.00, sl: 586.00 }
-    ];
-
-    const equityEl = document.getElementById("equity");
+    let allSignals = [];
+    let currentRegion = "ALL";
+    const equityEl = document.getElementById("equityUsd");
     const riskEl = document.getElementById("riskPct");
+    const fxEl = document.getElementById("fxRate");
+    const metaEl = document.getElementById("metaSub");
     const cardsEl = document.getElementById("cards");
     const toastEl = document.getElementById("toast");
 
@@ -150,49 +81,85 @@
     }
 
     async function copyText(text, label) {
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast("คัดลอก " + label + ": " + text);
-      } catch {
-        showToast(label + ": " + text);
-      }
+      try { await navigator.clipboard.writeText(text); } catch {}
+      showToast(`คัดลอก ${label}: ${text}`);
     }
 
     function render() {
       const equity = Math.max(0, Number(equityEl.value) || 0);
-      const riskPct = Math.max(0, Number(riskEl.value) || 0) / 100;
-      const riskBudget = equity * riskPct;
+      const riskBudget = equity * (Math.max(0, Number(riskEl.value) || 0) / 100);
+      const fx = Math.max(1, Number(fxEl.value) || 34.5);
 
-      cardsEl.innerHTML = signals.map((s) => {
-        const riskPerShare = Math.max(0.01, s.entry - s.sl);
-        const qty = Math.max(1, Math.floor(riskBudget / riskPerShare));
-        const estCost = (qty * s.entry).toFixed(2);
+      const rows = currentRegion === "ALL"
+        ? allSignals
+        : allSignals.filter(x => x.region === currentRegion);
+
+      if (!rows.length) {
+        cardsEl.innerHTML = `<div class="panel">ยังไม่มีข้อมูลสัญญาณในหมวดนี้ (กด Run workflow ใน GitHub Actions เพื่อสแกนรอบแรก)</div>`;
+        return;
+      }
+
+      cardsEl.innerHTML = rows.map(s => {
+        const riskShare = Math.max(0.01, s.entry - s.sl);
+        const qty = Math.max(1, Math.floor(riskBudget / riskShare));
+        const unit = s.region === "TH" ? "บาท" : "$";
+        const badgeClass = s.status === "BUY_PULLBACK" ? "buy" : "watch";
+        const badgeText = s.status === "BUY_PULLBACK" ? "BUY PULLBACK" : s.status;
+        const estUsd = s.region === "US" ? (qty * s.entry) : 0;
+        const estThb = s.region === "TH" ? (qty * s.entry) : (estUsd * fx);
+
         return `
           <div class="card">
             <div class="top-row">
-              <div class="ticker">${s.symbol}</div>
-              <div class="badge">${s.setup}</div>
+              <div>
+                <span class="ticker">${s.symbol}</span>
+                <span class="meta"> · ${s.name} (${s.region})</span>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
+            <div class="meta" style="margin-top:4px;">${s.setup} · อัปเดต ${s.bar_date}</div>
             <div class="metrics">
-              <div class="box"><span>ราคาเข้า</span><strong>$${s.entry.toFixed(2)}</strong></div>
-              <div class="box"><span>เป้าขาย TP</span><strong>$${s.tp.toFixed(2)}</strong></div>
-              <div class="box"><span>ตัดขาดทุน SL</span><strong>$${s.sl.toFixed(2)}</strong></div>
+              <div class="box"><span>ราคาเข้า</span><strong>${unit}${s.entry.toFixed(2)}</strong></div>
+              <div class="box"><span>เป้า TP</span><strong>${unit}${s.tp.toFixed(2)}</strong></div>
+              <div class="box"><span>ตัดขาดทุน SL</span><strong>${unit}${s.sl.toFixed(2)}</strong></div>
             </div>
-            <div class="qty-line">แนะนำประมาณ <strong>${qty} หุ้น</strong> (ใช้เงินราว $${estCost} | เสี่ยง ~$${riskBudget.toFixed(0)})</div>
+            <div class="qty-line">แนะนำ ~${qty} หุ้น · มูลค่าราว ฿${Math.round(estThb).toLocaleString("th-TH")}</div>
             <div class="actions">
-              <button class="primary" onclick="copyText('${s.symbol}', 'ชื่อหุ้น')">คัดลอกชื่อหุ้น</button>
-              <button onclick="copyText('${s.entry.toFixed(2)}', 'ราคาเข้า')">คัดลอกราคาเข้า</button>
-              <button onclick="copyText('${s.tp.toFixed(2)}', 'TP')">คัดลอก TP</button>
-              <button onclick="copyText('${s.sl.toFixed(2)}', 'SL')">คัดลอก SL</button>
+              <button class="act primary" onclick="copyText('${s.symbol}','ชื่อหุ้น')">คัดลอกชื่อหุ้น</button>
+              <button class="act" onclick="copyText('${s.entry.toFixed(2)}','ราคาเข้า')">คัดลอกราคาเข้า</button>
+              <button class="act" onclick="copyText('${s.tp.toFixed(2)}','TP')">คัดลอก TP</button>
+              <button class="act" onclick="copyText('${s.sl.toFixed(2)}','SL')">คัดลอก SL</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    equityEl.addEventListener("input", render);
-    riskEl.addEventListener("input", render);
-    render();
+    async function loadSignals() {
+      try {
+        const res = await fetch(`./signals.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("not found");
+        const data = await res.json();
+        allSignals = data.signals || [];
+        if (data.usd_thb) fxEl.value = data.usd_thb;
+        metaEl.textContent = `อัปเดตล่าสุด: ${data.updated_at_utc} · USD/THB: ${data.usd_thb} · รวม ${allSignals.length} หุ้น`;
+      } catch {
+        metaEl.textContent = "รอการรันสแกนรอบแรกผ่าน GitHub Actions เพื่อสร้าง signals.json";
+      }
+      render();
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentRegion = btn.dataset.region;
+        render();
+      });
+    });
+
+    [equityEl, riskEl, fxEl].forEach(el => el.addEventListener("input", render));
+    loadSignals();
   </script>
 </body>
 </html>
