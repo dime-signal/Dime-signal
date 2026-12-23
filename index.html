@@ -138,7 +138,8 @@
     .box span { display: block; font-size: 0.72rem; color: var(--muted); }
     .box strong { font-size: 0.92rem; }
 
-    .qty-line { font-size: 0.86rem; color: #dbeafe; }
+    .qty-line { font-size: 0.86rem; color: #dbeafe; line-height: 1.45; }
+    .lot-note { color: var(--muted); font-size: 0.78rem; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .act {
       border: 1px solid var(--border);
@@ -207,6 +208,7 @@
       <button class="tab active" data-region="ALL">ทั้งหมด</button>
       <button class="tab" data-region="US">US</button>
       <button class="tab" data-region="TH">TH</button>
+      <button class="tab" data-region="SEA">SEA</button>
       <button class="tab" data-region="ASIA">ASIA</button>
       <button class="tab" data-region="EU">EU</button>
     </div>
@@ -221,7 +223,7 @@
       THB: 1,
       USD: 34.5,
       HKD: 4.45,
-      JPY: 0.23,   // ต่อ 1 JPY
+      JPY: 0.23,
       SGD: 25.8,
       EUR: 37.5,
       GBP: 44.2,
@@ -236,6 +238,8 @@
       EUR: 2,
       GBP: 2,
     };
+
+    const TH_LOT_SIZE = 100;
 
     let allSignals = [];
     let currentRegion = "ALL";
@@ -269,12 +273,17 @@
       if (s.currency) return String(s.currency).toUpperCase();
       const sym = String(s.ticker || s.symbol || "").toUpperCase();
       if (sym.endsWith(".BK")) return "THB";
-      if (sym.endsWith(".HK")) return "HKD";
       if (sym.endsWith(".SI")) return "SGD";
+      if (sym.endsWith(".HK")) return "HKD";
       if (sym.endsWith(".T")) return "JPY";
-      if (sym.endsWith(".DE") || sym.endsWith(".PA")) return "EUR";
+      if (sym.endsWith(".DE") || sym.endsWith(".PA") || sym.endsWith(".AS")) return "EUR";
       if (sym.endsWith(".L")) return "GBP";
-      if (s.region === "TH") return "THB";
+
+      const region = String(s.region || "").toUpperCase();
+      if (region === "TH") return "THB";
+      if (region === "SEA") return "SGD";
+      if (region === "ASIA") return "HKD";
+      if (region === "EU") return "EUR";
       return "USD";
     }
 
@@ -312,6 +321,19 @@
         minimumFractionDigits: 0,
         maximumFractionDigits: 0,
       })}`;
+    }
+
+    function computeOrderQty(region, currency, rawQty) {
+      const baseQty = Math.max(1, Math.floor(Number(rawQty) || 1));
+      const isThai = region === "TH" || currency === "THB";
+      if (!isThai) {
+        return { qty: baseQty, note: "" };
+      }
+      const lotQty = Math.floor(baseQty / TH_LOT_SIZE) * TH_LOT_SIZE;
+      if (lotQty >= TH_LOT_SIZE) {
+        return { qty: lotQty, note: ` · ปัดล็อต ${TH_LOT_SIZE} หุ้น` };
+      }
+      return { qty: 1, note: ` · งบไม่ถึง ${TH_LOT_SIZE} หุ้น (แสดง 1 odd lot)` };
     }
 
     function renderFxStrip() {
@@ -356,7 +378,8 @@
         const riskPerShare = Math.max(entry - stop, entry * 0.02, 0.01);
 
         const riskPerShareThb = toThb(riskPerShare, currency);
-        const qty = Math.max(1, Math.floor(riskBudgetThb / Math.max(riskPerShareThb, 0.01)));
+        const rawQty = riskBudgetThb / Math.max(riskPerShareThb, 0.01);
+        const { qty, note } = computeOrderQty(region, currency, rawQty);
 
         const estNative = entry * qty;
         const estThb = toThb(estNative, currency);
@@ -364,7 +387,7 @@
 
         const badgeClass = status.includes("BUY")
           ? "buy"
-          : status.includes("WATCH") || status.includes("PULLBACK")
+          : status.includes("WATCH") || status.includes("PULLBACK") || status.includes("EMA")
             ? "watch"
             : "neutral";
 
@@ -394,8 +417,9 @@
             </div>
 
             <div class="qty-line">
-              แนะนำ <strong>${qty}</strong> หน่วย · มูลค่า ≈ <strong>${fmtThb(estThb)}</strong>
+              แนะนำ <strong>${qty.toLocaleString("en-US")}</strong> หน่วย · มูลค่า ≈ <strong>${fmtThb(estThb)}</strong>
               (${currency === "USD" ? fmtMoney(estNative, "USD") : `~$${estUsd.toFixed(0)} USD`})
+              <span class="lot-note">${note}</span>
             </div>
 
             <div class="actions">
