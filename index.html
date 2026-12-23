@@ -114,6 +114,12 @@
     }
     .ticker { font-weight: 700; font-size: 1.08rem; }
     .meta-inline { color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
+    .badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
     .badge {
       padding: 3px 9px;
       border-radius: 999px;
@@ -124,6 +130,14 @@
     .badge.buy { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .badge.watch { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
     .badge.neutral { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .rr-tag {
+      font-size: 0.72rem;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border-radius: 6px;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
 
     .metrics {
       display: grid;
@@ -140,6 +154,7 @@
 
     .qty-line { font-size: 0.86rem; color: #dbeafe; line-height: 1.45; }
     .lot-note { color: var(--muted); font-size: 0.78rem; }
+    .lot-warn { color: #fcd34d; font-size: 0.78rem; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .act {
       border: 1px solid var(--border);
@@ -155,6 +170,10 @@
       color: #052e16;
       font-weight: 700;
       border-color: transparent;
+    }
+    .act:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
     .empty {
       background: var(--panel);
@@ -269,6 +288,10 @@
       }
     }
 
+    function stripTickerSuffix(symbol) {
+      return String(symbol || "").replace(/\.(BK|SI|HK|T|DE|PA|AS|L)$/i, "");
+    }
+
     function inferCurrency(s) {
       if (s.currency) return String(s.currency).toUpperCase();
       const sym = String(s.ticker || s.symbol || "").toUpperCase();
@@ -324,16 +347,20 @@
     }
 
     function computeOrderQty(region, currency, rawQty) {
-      const baseQty = Math.max(1, Math.floor(Number(rawQty) || 1));
+      const baseQty = Math.max(0, Math.floor(Number(rawQty) || 0));
       const isThai = region === "TH" || currency === "THB";
       if (!isThai) {
-        return { qty: baseQty, note: "" };
+        return { qty: Math.max(1, baseQty), note: "", isWarn: false };
       }
       const lotQty = Math.floor(baseQty / TH_LOT_SIZE) * TH_LOT_SIZE;
       if (lotQty >= TH_LOT_SIZE) {
-        return { qty: lotQty, note: ` · ปัดล็อต ${TH_LOT_SIZE} หุ้น` };
+        return { qty: lotQty, note: ` · ปัดล็อตกระดานหลัก ${TH_LOT_SIZE} หุ้น`, isWarn: false };
       }
-      return { qty: 1, note: ` · งบไม่ถึง ${TH_LOT_SIZE} หุ้น (แสดง 1 odd lot)` };
+      return {
+        qty: 0,
+        note: ` · งบไม่ถึง ${TH_LOT_SIZE} หุ้น (Dime! ไม่มี Odd Lot)`,
+        isWarn: true,
+      };
     }
 
     function renderFxStrip() {
@@ -367,6 +394,7 @@
 
       cardsEl.innerHTML = rows.map((s) => {
         const symbol = s.ticker || s.symbol || "-";
+        const cleanTicker = stripTickerSuffix(symbol);
         const name = s.name || "";
         const region = String(s.region || "US").toUpperCase();
         const status = String(s.status || s.signal || "WATCH").toUpperCase();
@@ -375,11 +403,21 @@
         const entry = Number(s.entry ?? s.price ?? 0);
         const stop = Number(s.stop ?? s.stop_loss ?? entry * 0.95);
         const target = Number(s.target ?? s.take_profit ?? entry * 1.1);
-        const riskPerShare = Math.max(entry - stop, entry * 0.02, 0.01);
+        const riskPerShare = Math.max(entry - stop, entry * 0.01);
+
+        const rrRaw = s.rr_ratio ?? s.rr;
+        const rrVal = Number.isFinite(Number(rrRaw))
+          ? Number(rrRaw)
+          : (target - entry) / Math.max(riskPerShare, 0.0001);
+
+        const atrRaw = s.atr14 ?? s.atr;
+        const atrText = Number.isFinite(Number(atrRaw)) && Number(atrRaw) > 0
+          ? ` · ATR ${fmtMoney(atrRaw, currency)}`
+          : "";
 
         const riskPerShareThb = toThb(riskPerShare, currency);
         const rawQty = riskBudgetThb / Math.max(riskPerShareThb, 0.01);
-        const { qty, note } = computeOrderQty(region, currency, rawQty);
+        const { qty, note, isWarn } = computeOrderQty(region, currency, rawQty);
 
         const estNative = entry * qty;
         const estThb = toThb(estNative, currency);
@@ -391,6 +429,10 @@
             ? "watch"
             : "neutral";
 
+        const qtyDisplay = qty > 0
+          ? `แนะนำ <strong>${qty.toLocaleString("en-US")}</strong> หน่วย · มูลค่า ≈ <strong>${fmtThb(estThb)}</strong> (${currency === "USD" ? fmtMoney(estNative, "USD") : `~$${estUsd.toFixed(0)} USD`})`
+          : `แนะนำ <strong>0</strong> หน่วย`;
+
         return `
           <div class="card">
             <div class="top-row">
@@ -398,7 +440,10 @@
                 <span class="ticker">${symbol}</span>
                 <span class="meta-inline">${region} · ${currency}${name ? ` · ${name}` : ""}</span>
               </div>
-              <span class="badge ${badgeClass}">${status}</span>
+              <div class="badges">
+                <span class="badge ${badgeClass}">${status}</span>
+                <span class="rr-tag">R:R 1:${rrVal.toFixed(2)}</span>
+              </div>
             </div>
 
             <div class="metrics">
@@ -417,15 +462,14 @@
             </div>
 
             <div class="qty-line">
-              แนะนำ <strong>${qty.toLocaleString("en-US")}</strong> หน่วย · มูลค่า ≈ <strong>${fmtThb(estThb)}</strong>
-              (${currency === "USD" ? fmtMoney(estNative, "USD") : `~$${estUsd.toFixed(0)} USD`})
-              <span class="lot-note">${note}</span>
+              ${qtyDisplay}
+              <span class="${isWarn ? "lot-warn" : "lot-note"}">${note}${atrText}</span>
             </div>
 
             <div class="actions">
-              <button class="act primary" onclick="copyText('${symbol}', 'Ticker')">คัดลอก Ticker</button>
+              <button class="act primary" onclick="copyText('${cleanTicker}', 'Ticker (Dime!)')">คัดลอก ${cleanTicker}</button>
               <button class="act" onclick="copyText('${entry}', 'ราคาเข้า')">คัดลอกราคาเข้า</button>
-              <button class="act" onclick="copyText('${qty}', 'จำนวน')">คัดลอกจำนวน</button>
+              <button class="act" onclick="copyText('${qty}', 'จำนวน')" ${qty <= 0 ? "disabled" : ""}>คัดลอกจำนวน</button>
             </div>
           </div>
         `;
